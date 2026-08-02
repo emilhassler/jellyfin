@@ -101,7 +101,7 @@ public class MigrateNetworkConfiguration : IMigrationRoutine
 #pragma warning disable
     public sealed class OldNetworkConfiguration
     {
-        public const int DefaultHttpPort = 8096;
+        public const int DefaultHttpPort = 8097;
 
         public const int DefaultHttpsPort = 8920;
 

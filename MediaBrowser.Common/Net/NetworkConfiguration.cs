@@ -12,7 +12,7 @@ public class NetworkConfiguration
     /// <summary>
     /// The default value for <see cref="InternalHttpPort"/>.
     /// </summary>
-    public const int DefaultHttpPort = 8096;
+    public const int DefaultHttpPort = 8097;
 
     /// <summary>
     /// The default value for <see cref="PublicHttpsPort"/> and <see cref="InternalHttpsPort"/>.

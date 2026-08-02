@@ -28,8 +28,8 @@
     <Mode>host</Mode>
     <Publish>
       <Port>
-        <HostPort>8096</HostPort>
-        <ContainerPort>8096</ContainerPort>
+        <HostPort>8097</HostPort>
+        <ContainerPort>8097</ContainerPort>
         <Protocol>tcp</Protocol>
       </Port>
     </Publish>
@@ -51,7 +51,7 @@
       <Mode>rw</Mode>
     </Volume>
   </Data>
-  <WebUI>http://[IP]:[PORT:8096]/</WebUI>
+  <WebUI>http://[IP]:[PORT:8097]/</WebUI>
   <Icon>https://raw.githubusercontent.com/binhex/docker-templates/master/binhex/images/jellyfin-icon.png</Icon>
   <ExtraParams></ExtraParams>
 </Containers>
