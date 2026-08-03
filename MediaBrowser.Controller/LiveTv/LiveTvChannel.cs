@@ -41,6 +41,12 @@ namespace MediaBrowser.Controller.LiveTv
         /// <value>The type of the channel.</value>
         public ChannelType ChannelType { get; set; }
 
+        /// <summary>
+        /// Gets or sets the channel group (e.g., from M3U group-title).
+        /// </summary>
+        [JsonIgnore]
+        public string ChannelGroup { get; set; }
+
         [JsonIgnore]
         public override LocationType LocationType => LocationType.Remote;
 

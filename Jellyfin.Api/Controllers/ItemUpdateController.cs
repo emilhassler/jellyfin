@@ -238,18 +238,50 @@ public class ItemUpdateController : BaseJellyfinApiController
 
     internal async Task UpdateItem(BaseItemDto request, BaseItem item)
     {
-        item.Name = request.Name;
-        item.ForcedSortName = request.ForcedSortName;
+        if (request.Name is not null)
+        {
+            item.Name = request.Name;
+        }
 
-        item.OriginalTitle = string.IsNullOrWhiteSpace(request.OriginalTitle) ? null : request.OriginalTitle;
-        item.OriginalLanguage = string.IsNullOrWhiteSpace(request.OriginalLanguage) ? null : request.OriginalLanguage;
+        if (request.ForcedSortName is not null)
+        {
+            item.ForcedSortName = request.ForcedSortName;
+        }
 
-        item.CriticRating = request.CriticRating;
+        if (request.OriginalTitle is not null)
+        {
+            item.OriginalTitle = string.IsNullOrWhiteSpace(request.OriginalTitle) ? null : request.OriginalTitle;
+        }
 
-        item.CommunityRating = request.CommunityRating;
-        item.IndexNumber = request.IndexNumber;
-        item.ParentIndexNumber = request.ParentIndexNumber;
-        item.Overview = request.Overview;
+        if (request.OriginalLanguage is not null)
+        {
+            item.OriginalLanguage = string.IsNullOrWhiteSpace(request.OriginalLanguage) ? null : request.OriginalLanguage;
+        }
+
+        if (request.CriticRating.HasValue)
+        {
+            item.CriticRating = request.CriticRating;
+        }
+
+        if (request.CommunityRating.HasValue)
+        {
+            item.CommunityRating = request.CommunityRating;
+        }
+
+        if (request.IndexNumber.HasValue)
+        {
+            item.IndexNumber = request.IndexNumber;
+        }
+
+        if (request.ParentIndexNumber.HasValue)
+        {
+            item.ParentIndexNumber = request.ParentIndexNumber;
+        }
+
+        if (request.Overview is not null)
+        {
+            item.Overview = request.Overview;
+        }
 
         if (request.Genres is not null)
         {
@@ -266,6 +298,11 @@ public class ItemUpdateController : BaseJellyfinApiController
         if (request.Height is not null && item is LiveTvChannel channel)
         {
             channel.Height = request.Height.Value;
+        }
+
+        if (request.ChannelGroup is not null && item is LiveTvChannel channel2)
+        {
+            channel2.ChannelGroup = request.ChannelGroup;
         }
 
         if (request.Taglines is not null)
@@ -290,11 +327,21 @@ public class ItemUpdateController : BaseJellyfinApiController
 
         item.EndDate = request.EndDate.HasValue ? NormalizeDateTime(request.EndDate.Value) : null;
         item.PremiereDate = request.PremiereDate.HasValue ? NormalizeDateTime(request.PremiereDate.Value) : null;
-        item.ProductionYear = request.ProductionYear;
+        if (request.ProductionYear.HasValue)
+        {
+            item.ProductionYear = request.ProductionYear;
+        }
 
         request.OfficialRating = string.IsNullOrWhiteSpace(request.OfficialRating) ? null : request.OfficialRating;
-        item.OfficialRating = request.OfficialRating;
-        item.CustomRating = request.CustomRating;
+        if (request.OfficialRating is not null)
+        {
+            item.OfficialRating = request.OfficialRating;
+        }
+
+        if (request.CustomRating is not null)
+        {
+            item.CustomRating = request.CustomRating;
+        }
 
         var currentTags = item.Tags;
         List<string> removedTags;
@@ -400,17 +447,30 @@ public class ItemUpdateController : BaseJellyfinApiController
             item.ProductionLocations = request.ProductionLocations.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         }
 
-        item.PreferredMetadataCountryCode = request.PreferredMetadataCountryCode;
-        item.PreferredMetadataLanguage = request.PreferredMetadataLanguage;
+        if (request.PreferredMetadataCountryCode is not null)
+        {
+            item.PreferredMetadataCountryCode = request.PreferredMetadataCountryCode;
+        }
+
+        if (request.PreferredMetadataLanguage is not null)
+        {
+            item.PreferredMetadataLanguage = request.PreferredMetadataLanguage;
+        }
 
         if (item is IHasDisplayOrder hasDisplayOrder)
         {
-            hasDisplayOrder.DisplayOrder = request.DisplayOrder;
+            if (request.DisplayOrder is not null)
+            {
+                hasDisplayOrder.DisplayOrder = request.DisplayOrder;
+            }
         }
 
         if (item is IHasAspectRatio hasAspectRatio)
         {
-            hasAspectRatio.AspectRatio = request.AspectRatio;
+            if (request.AspectRatio is not null)
+            {
+                hasAspectRatio.AspectRatio = request.AspectRatio;
+            }
         }
 
         item.IsLocked = request.LockData ?? false;
@@ -463,10 +523,18 @@ public class ItemUpdateController : BaseJellyfinApiController
         switch (item)
         {
             case Audio song:
-                song.Album = request.Album;
+                if (request.Album is not null)
+                {
+                    song.Album = request.Album;
+                }
+
                 break;
             case MusicVideo musicVideo:
-                musicVideo.Album = request.Album;
+                if (request.Album is not null)
+                {
+                    musicVideo.Album = request.Album;
+                }
+
                 break;
             case Series series:
                 {

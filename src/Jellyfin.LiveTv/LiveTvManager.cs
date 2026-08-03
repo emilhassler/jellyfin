@@ -150,7 +150,21 @@ namespace Jellyfin.LiveTv
 
             internalQuery.OrderBy = orderBy.ToArray();
 
-            return _libraryManager.GetItemsResult(internalQuery);
+            var result = _libraryManager.GetItemsResult(internalQuery);
+
+            if (!string.IsNullOrWhiteSpace(query.ChannelGroup))
+            {
+                result.Items = result.Items
+                    .Where(i => i is LiveTvChannel ch
+                        && ch.ChannelGroup is not null
+                        && ch.ChannelGroup
+                            .Split('|', StringSplitOptions.RemoveEmptyEntries)
+                            .Contains(query.ChannelGroup, StringComparer.OrdinalIgnoreCase))
+                    .ToList();
+                result.TotalRecordCount = result.Items.Count;
+            }
+
+            return result;
         }
 
         private ILiveTvService GetService(LiveTvChannel item)
@@ -986,6 +1000,7 @@ namespace Jellyfin.LiveTv
                 dto.Number = channel.Number;
                 dto.ChannelNumber = channel.Number;
                 dto.ChannelType = channel.ChannelType;
+                dto.ChannelGroup = channel.ChannelGroup;
 
                 currentChannelsDict[dto.Id] = dto;
 

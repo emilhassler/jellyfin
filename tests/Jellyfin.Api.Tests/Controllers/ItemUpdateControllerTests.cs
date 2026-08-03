@@ -5,6 +5,7 @@ using MediaBrowser.Controller.Configuration;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.Movies;
 using MediaBrowser.Controller.Library;
+using MediaBrowser.Controller.LiveTv;
 using MediaBrowser.Controller.Providers;
 using MediaBrowser.Model.Dto;
 using MediaBrowser.Model.Globalization;
@@ -73,5 +74,42 @@ public class ItemUpdateControllerTests
     private Task InvokeUpdateItem(BaseItemDto request, BaseItem item)
     {
         return _subject.UpdateItem(request, item);
+    }
+
+    [Fact]
+    public async Task UpdateItem_WhenOnlyChannelGroupSupplied_DoesNotClearName()
+    {
+        var channel = new LiveTvChannel
+        {
+            Name = "Test Channel"
+        };
+
+        var request = new BaseItemDto
+        {
+            ChannelGroup = "Sports"
+        };
+
+        await InvokeUpdateItem(request, channel);
+
+        Assert.Equal("Test Channel", channel.Name);
+        Assert.Equal("Sports", channel.ChannelGroup);
+    }
+
+    [Fact]
+    public async Task UpdateItem_WhenOnlyNameSupplied_UpdatesName()
+    {
+        var channel = new LiveTvChannel
+        {
+            Name = "Old Name"
+        };
+
+        var request = new BaseItemDto
+        {
+            Name = "New Name"
+        };
+
+        await InvokeUpdateItem(request, channel);
+
+        Assert.Equal("New Name", channel.Name);
     }
 }

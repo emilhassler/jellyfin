@@ -396,7 +396,8 @@ public class GuideManager : IGuideManager
             {
                 Name = channelInfo.Name,
                 Id = id,
-                DateCreated = DateTime.UtcNow
+                DateCreated = DateTime.UtcNow,
+                ChannelGroup = channelInfo.ChannelGroup
             };
 
             isNew = true;
@@ -442,6 +443,13 @@ public class GuideManager : IGuideManager
         }
 
         item.Number = channelInfo.Number;
+
+        if (!string.Equals(channelInfo.ChannelGroup, item.ChannelGroup, StringComparison.Ordinal))
+        {
+            forceUpdate = true;
+        }
+
+        item.ChannelGroup = channelInfo.ChannelGroup;
 
         if (!string.Equals(channelInfo.Name, item.Name, StringComparison.Ordinal))
         {

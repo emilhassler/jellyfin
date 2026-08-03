@@ -131,6 +131,7 @@ public class LiveTvController : BaseJellyfinApiController
     /// <param name="sortOrder">Optional. Sort order.</param>
     /// <param name="enableFavoriteSorting">Optional. Incorporate favorite and like status into channel sorting.</param>
     /// <param name="addCurrentProgram">Optional. Adds current program info to each channel.</param>
+    /// <param name="channelGroup">Optional. Filter by channel group.</param>
     /// <response code="200">Available live tv channels returned.</response>
     /// <returns>
     /// An <see cref="OkResult"/> containing the resulting available live tv channels.
@@ -159,7 +160,8 @@ public class LiveTvController : BaseJellyfinApiController
         [FromQuery, ModelBinder(typeof(CommaDelimitedCollectionModelBinder))] ItemSortBy[] sortBy,
         [FromQuery] SortOrder? sortOrder,
         [FromQuery] bool enableFavoriteSorting = false,
-        [FromQuery] bool addCurrentProgram = true)
+        [FromQuery] bool addCurrentProgram = true,
+        [FromQuery] string? channelGroup = null)
     {
         userId = RequestHelpers.GetUserId(User, userId);
         var dtoOptions = new DtoOptions { Fields = fields }
@@ -183,7 +185,8 @@ public class LiveTvController : BaseJellyfinApiController
                 IsSports = isSports,
                 SortBy = sortBy,
                 SortOrder = sortOrder ?? SortOrder.Ascending,
-                AddCurrentProgram = addCurrentProgram
+                AddCurrentProgram = addCurrentProgram,
+                ChannelGroup = channelGroup
             },
             dtoOptions,
             CancellationToken.None);
@@ -205,6 +208,48 @@ public class LiveTvController : BaseJellyfinApiController
             startIndex,
             channelResult.TotalRecordCount,
             returnArray);
+    }
+
+    /// <summary>
+    /// Gets available live tv channel groups.
+    /// </summary>
+    /// <param name="userId">Optional. Filter by user and attach user data.</param>
+    /// <response code="200">Available channel groups returned.</response>
+    /// <returns>A list of channel group names.</returns>
+    [HttpGet("ChannelGroups")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [Authorize(Policy = Policies.LiveTvAccess)]
+    public ActionResult<List<string>> GetLiveTvChannelGroups(
+        [FromQuery] Guid? userId)
+    {
+        userId = RequestHelpers.GetUserId(User, userId);
+
+        var topFolder = _liveTvManager.GetInternalLiveTvFolder(CancellationToken.None);
+
+        var internalQuery = new InternalItemsQuery(userId.Value.Equals(Guid.Empty) ? null : _userManager.GetUserById(userId.Value))
+        {
+            IncludeItemTypes = [BaseItemKind.LiveTvChannel],
+            TopParentIds = [topFolder.Id],
+            DtoOptions = new DtoOptions { EnableImages = false }
+        };
+
+        var channels = _libraryManager.GetItemList(internalQuery);
+
+        var groups = channels
+            .OfType<LiveTvChannel>()
+            .Where(c => !string.IsNullOrWhiteSpace(c.ChannelGroup))
+            .SelectMany(c => c.ChannelGroup
+                .Split('|', StringSplitOptions.RemoveEmptyEntries)
+                .Select(g => g.Trim()))
+            .Where(g => g.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(g => g)
+            .ToList();
+
+        // Always add "All" as the first/default group
+        groups.Insert(0, "All");
+
+        return Ok(groups);
     }
 
     /// <summary>

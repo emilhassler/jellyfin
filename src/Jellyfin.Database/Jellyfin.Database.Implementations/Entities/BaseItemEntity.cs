@@ -78,6 +78,8 @@ public class BaseItemEntity
 
     public string? ExternalServiceId { get; set; }
 
+    public string? ChannelGroup { get; set; }
+
     public string? Tags { get; set; }
 
     public bool IsFolder { get; set; }

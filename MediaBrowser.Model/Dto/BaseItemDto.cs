@@ -730,6 +730,11 @@ namespace MediaBrowser.Model.Dto
         public ChannelType? ChannelType { get; set; }
 
         /// <summary>
+        /// Gets or sets the channel group.
+        /// </summary>
+        public string ChannelGroup { get; set; }
+
+        /// <summary>
         /// Gets or sets the audio.
         /// </summary>
         /// <value>The audio.</value>

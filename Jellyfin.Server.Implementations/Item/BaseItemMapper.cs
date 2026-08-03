@@ -124,6 +124,7 @@ public static class BaseItemMapper
         if (dto is LiveTvChannel liveTvChannel)
         {
             liveTvChannel.ServiceName = entity.ExternalServiceId;
+            liveTvChannel.ChannelGroup = entity.ChannelGroup;
         }
 
         if (dto is Trailer trailer)
@@ -318,6 +319,7 @@ public static class BaseItemMapper
         if (dto is LiveTvChannel liveTvChannel)
         {
             entity.ExternalServiceId = liveTvChannel.ServiceName;
+            entity.ChannelGroup = liveTvChannel.ChannelGroup;
         }
 
         if (dto is Video video)

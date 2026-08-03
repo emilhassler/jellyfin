@@ -159,6 +159,9 @@ namespace Jellyfin.Server.Implementations.Migrations
                     b.Property<int?>("Audio")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ChannelGroup")
+                        .HasColumnType("TEXT");
+
                     b.Property<Guid?>("ChannelId")
                         .HasColumnType("TEXT");
 
